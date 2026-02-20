@@ -1,0 +1,210 @@
+local Players = game:GetService("Players")
+local StarterGui = game:GetService("StarterGui")
+local UserInputService = game:GetService("UserInputService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+
+-- ==========================================
+-- EFFET ÉTOILES ET NUAGES
+-- ==========================================
+local function applySkyEffects(parent)
+    local SkyContainer = Instance.new("Frame", parent)
+    SkyContainer.Size = UDim2.new(1, 0, 1, 0)
+    SkyContainer.BackgroundTransparency = 1
+    SkyContainer.ZIndex = 1
+    SkyContainer.ClipsDescendants = true
+    SkyContainer.Name = "SkyEffectsContainer"
+
+    for i = 1, 15 do
+        local star = Instance.new("ImageLabel", SkyContainer)
+        star.BackgroundTransparency = 1
+        star.Image = "rbxassetid://1088116937" 
+        star.Size = UDim2.new(0, math.random(10, 18), 0, math.random(10, 18))
+        star.Position = UDim2.new(math.random(), 0, math.random() * -1, 0)
+        star.ZIndex = 2
+        local fallSpeed = math.random(2, 5) / 1000
+        RunService.RenderStepped:Connect(function()
+            local newY = star.Position.Y.Scale + fallSpeed
+            if newY > 1.1 then newY = -0.1 star.Position = UDim2.new(math.random(), 0, newY, 0) end
+            star.Position = UDim2.new(star.Position.X.Scale, 0, newY, 0)
+            star.ImageTransparency = 0.2 + (math.sin(tick() * 4) * 0.3)
+        end)
+    end
+
+    for i = 1, 5 do
+        local cloud = Instance.new("ImageLabel", SkyContainer)
+        cloud.BackgroundTransparency = 1
+        cloud.Image = "rbxassetid://6073797128"
+        cloud.ImageTransparency = 0.7
+        local size = math.random(70, 110)
+        cloud.Size = UDim2.new(0, size, 0, size/1.6)
+        cloud.Position = UDim2.new(math.random(), 0, math.random(), 0)
+        local speed = math.random(3, 7) / 1000
+        RunService.RenderStepped:Connect(function()
+            local x = cloud.Position.X.Scale + speed
+            if x > 1.1 then x = -0.4 end
+            cloud.Position = UDim2.new(x, 0, cloud.Position.Y.Scale, 0)
+        end)
+    end
+    return SkyContainer
+end
+
+-- ==========================================
+-- LAUNCHER PRINCIPAL
+-- ==========================================
+local LauncherGui = Instance.new("ScreenGui", player.PlayerGui)
+LauncherGui.Name = "SkyPrivateLauncher"
+LauncherGui.ResetOnSpawn = false
+
+local MainFrame = Instance.new("Frame", LauncherGui)
+MainFrame.Size = UDim2.new(0, 200, 0, 310)
+MainFrame.Position = UDim2.new(0.5, -100, 0.05, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
+MainFrame.Active = true
+MainFrame.Draggable = true
+Instance.new("UICorner", MainFrame)
+local MainStroke = Instance.new("UIStroke", MainFrame)
+MainStroke.Thickness = 2.5
+
+local SkyEffects = applySkyEffects(MainFrame)
+
+local Title = Instance.new("TextLabel", MainFrame)
+Title.Size = UDim2.new(1, 0, 0, 45)
+Title.Text = "SKY PRIVATE"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 22
+Title.BackgroundTransparency = 1
+Title.ZIndex = 5
+
+local ToggleBtn = Instance.new("TextButton", MainFrame)
+ToggleBtn.Size = UDim2.new(0, 30, 0, 30)
+ToggleBtn.Position = UDim2.new(1, -35, 0, 7)
+ToggleBtn.Text = "-"
+ToggleBtn.TextColor3 = Color3.new(1, 1, 1)
+ToggleBtn.BackgroundTransparency = 1
+ToggleBtn.Font = Enum.Font.GothamBold
+ToggleBtn.TextSize = 24
+ToggleBtn.ZIndex = 6
+
+local ContentFrame = Instance.new("Frame", MainFrame)
+ContentFrame.Size = UDim2.new(1, 0, 1, -55) 
+ContentFrame.Position = UDim2.new(0, 0, 0, 50)
+ContentFrame.BackgroundTransparency = 1
+ContentFrame.ZIndex = 3
+
+local function createBtn(name, pos, color)
+    local btn = Instance.new("TextButton", ContentFrame)
+    btn.Size = UDim2.new(0.9, 0, 0, 30)
+    btn.Position = pos
+    btn.Text = name
+    btn.BackgroundColor3 = color
+    btn.TextColor3 = Color3.new(1,1,1)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 10
+    btn.ZIndex = 4
+    Instance.new("UICorner", btn)
+    return btn
+end
+
+local HalfTpBtn      = createBtn("HALF TP",       UDim2.new(0.05, 0, 0, 0),   Color3.fromRGB(0, 120, 255))
+local TPBlockBtn     = createBtn("TP & BLOCK",    UDim2.new(0.05, 0, 0, 35),  Color3.fromRGB(40, 40, 60))
+local NamelessBtn    = createBtn("Nameless Hub",  UDim2.new(0.05, 0, 0, 70),  Color3.fromRGB(70, 30, 110))
+local LeaveBtn       = createBtn("LEAVE",         UDim2.new(0.05, 0, 0, 105), Color3.fromRGB(160, 20, 20))
+local APDefenderBtn  = createBtn("AP DEFENDER",   UDim2.new(0.05, 0, 0, 140), Color3.fromRGB(0, 110, 160))
+local AllowFriendBtn = createBtn("ALLOW FRIEND",  UDim2.new(0.05, 0, 0, 175), Color3.fromRGB(20, 130, 20))
+local SpeedBoostBtn  = createBtn("SPEED BOOST",   UDim2.new(0.05, 0, 0, 210), Color3.fromRGB(180, 140, 0))
+
+local minimized = false
+ToggleBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    ContentFrame.Visible = not minimized
+    SkyEffects.Visible = not minimized
+    ToggleBtn.Text = minimized and "+" or "-"
+    MainFrame.Size = minimized and UDim2.new(0, 200, 0, 45) or UDim2.new(0, 200, 0, 310)
+end)
+
+spawn(function()
+    while task.wait() do
+        local color = Color3.fromHSV(tick() % 5 / 5, 0.7, 1)
+        Title.TextColor3, MainStroke.Color = color, color
+    end
+end)
+
+-- ==========================================
+-- LOGIQUE TP & BLOCK (SÉPARÉE)
+-- ==========================================
+TPBlockBtn.MouseButton1Click:Connect(function()
+    local TP_Gui = player.PlayerGui:FindFirstChild("SkyTpInternal")
+    if TP_Gui then TP_Gui:Destroy() end -- Reset si déjà ouvert
+
+    local backpack = player:WaitForChild("Backpack")
+    local char = player.Character or player.CharacterAdded:Wait()
+    local humanoid = char:WaitForChild("Humanoid")
+    local hrp = char:WaitForChild("HumanoidRootPart")
+
+    local blockDelay = 0.7
+    local autoBlockEnabled = true
+
+    local ScreenGui = Instance.new("ScreenGui", player.PlayerGui)
+    ScreenGui.Name = "SkyTpInternal"
+    ScreenGui.ResetOnSpawn = false
+
+    local TpFrame = Instance.new("Frame", ScreenGui)
+    TpFrame.Size = UDim2.new(0, 160, 0, 220)
+    TpFrame.Position = UDim2.new(0.5, 110, 0.5, -110) -- Décalé à droite pour ne pas gêner
+    TpFrame.BackgroundColor3 = Color3.fromRGB(0,0,0)
+    TpFrame.Active, TpFrame.Draggable = true, true
+    Instance.new("UICorner", TpFrame).CornerRadius = UDim.new(0, 10)
+    Instance.new("UIStroke", TpFrame).Color = Color3.fromRGB(255,255,255)
+
+    local TeleBtn = Instance.new("TextButton", TpFrame)
+    TeleBtn.Size, TeleBtn.Position = UDim2.new(0, 130, 0, 25), UDim2.new(0, 15, 0, 38)
+    TeleBtn.Text, TeleBtn.BackgroundColor3 = "Teleport", Color3.fromRGB(255,255,255)
+    Instance.new("UICorner", TeleBtn)
+
+    local AutoBtn = Instance.new("TextButton", TpFrame)
+    AutoBtn.Size, AutoBtn.Position = UDim2.new(0, 130, 0, 25), UDim2.new(0, 15, 0, 98)
+    Instance.new("UICorner", AutoBtn)
+
+    local function updateAuto()
+        AutoBtn.Text = autoBlockEnabled and "Auto: ON" or "Auto: OFF"
+        AutoBtn.BackgroundColor3 = autoBlockEnabled and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(255, 0, 0)
+    end
+    updateAuto()
+
+    local ToggleIcon = Instance.new("ImageButton", ScreenGui)
+    ToggleIcon.Size, ToggleIcon.Position = UDim2.new(0, 40, 0, 40), UDim2.new(0, 10, 0, 60)
+    ToggleIcon.Image = "rbxassetid://6034834113"
+    ToggleIcon.BackgroundColor3 = Color3.new(0,0,0)
+    Instance.new("UICorner", ToggleIcon).CornerRadius = UDim.new(1,0)
+
+    -- ICI LE FIX : Le bouton oeil ne ferme que le TP Frame
+    ToggleIcon.MouseButton1Click:Connect(function()
+        TpFrame.Visible = not TpFrame.Visible
+    end)
+
+    TeleBtn.MouseButton1Click:Connect(function()
+        local tool = backpack:FindFirstChild("Flying Carpet") or char:FindFirstChild("Flying Carpet")
+        if tool then
+            if tool.Parent ~= char then humanoid:EquipTool(tool) end
+            local spots = {CFrame.new(-402.18, -6.34, 131.83), CFrame.new(-416.66, -6.34, -2.05), CFrame.new(-329.37, -4.68, 18.12)}
+            for _, spot in ipairs(spots) do hrp.CFrame = spot task.wait(0.12) end
+            if autoBlockEnabled then
+                for _, p in ipairs(Players:GetPlayers()) do
+                    if p ~= player then pcall(function() StarterGui:SetCore("PromptBlockPlayer", p) end) break end
+                end
+            end
+        end
+    end)
+    AutoBtn.MouseButton1Click:Connect(function() autoBlockEnabled = not autoBlockEnabled updateAuto() end)
+end)
+
+-- ACTIONS AUTRES BOUTONS
+HalfTpBtn.MouseButton1Click:Connect(function() loadstring(game:HttpGet("https://api.luarmor.net/files/v4/loaders/af5e78ca32e06034a3ea30c5bf1a76c9.lua"))() end)
+NamelessBtn.MouseButton1Click:Connect(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/ily123950/Vulkan/refs/heads/main/Tr"))() end)
+LeaveBtn.MouseButton1Click:Connect(function() loadstring(game:HttpGet("https://pastebin.com/raw/zF8QgGZS"))() end)
+APDefenderBtn.MouseButton1Click:Connect(function() loadstring(game:HttpGet("https://pastefy.app/FCzD1nCS/raw"))() end)
+AllowFriendBtn.MouseButton1Click:Connect(function() loadstring(game:HttpGet("https://pastebin.com/raw/aipXbhpf"))() end)
+SpeedBoostBtn.MouseButton1Click:Connect(function() loadstring(game:HttpGet("https://pastebin.com/raw/aU74keDX"))() end)
