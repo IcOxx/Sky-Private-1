@@ -52,14 +52,14 @@ local function applySkyEffects(parent)
 end
 
 -- ==========================================
--- LAUNCHER PRINCIPAL
+-- LAUNCHER PRINCIPAL (SKY PRIVATE)
 -- ==========================================
 local LauncherGui = Instance.new("ScreenGui", player.PlayerGui)
 LauncherGui.Name = "SkyPrivateLauncher"
 LauncherGui.ResetOnSpawn = false
 
 local MainFrame = Instance.new("Frame", LauncherGui)
-MainFrame.Size = UDim2.new(0, 200, 0, 310)
+MainFrame.Size = UDim2.new(0, 200, 0, 350)
 MainFrame.Position = UDim2.new(0.5, -100, 0.05, 0)
 MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
 MainFrame.Active = true
@@ -108,6 +108,7 @@ local function createBtn(name, pos, color)
     return btn
 end
 
+-- LISTE DES BOUTONS
 local HalfTpBtn      = createBtn("HALF TP",       UDim2.new(0.05, 0, 0, 0),   Color3.fromRGB(0, 120, 255))
 local TPBlockBtn     = createBtn("TP & BLOCK",    UDim2.new(0.05, 0, 0, 35),  Color3.fromRGB(40, 40, 60))
 local NamelessBtn    = createBtn("Nameless Hub",  UDim2.new(0.05, 0, 0, 70),  Color3.fromRGB(70, 30, 110))
@@ -115,16 +116,19 @@ local LeaveBtn       = createBtn("LEAVE",         UDim2.new(0.05, 0, 0, 105), Co
 local APDefenderBtn  = createBtn("AP DEFENDER",   UDim2.new(0.05, 0, 0, 140), Color3.fromRGB(0, 110, 160))
 local AllowFriendBtn = createBtn("ALLOW FRIEND",  UDim2.new(0.05, 0, 0, 175), Color3.fromRGB(20, 130, 20))
 local SpeedBoostBtn  = createBtn("SPEED BOOST",   UDim2.new(0.05, 0, 0, 210), Color3.fromRGB(180, 140, 0))
+local FpsDevourBtn   = createBtn("Fps Devour",    UDim2.new(0.05, 0, 0, 245), Color3.fromRGB(80, 50, 150)) -- Bouton renommé
 
+-- RÉDUCTION
 local minimized = false
 ToggleBtn.MouseButton1Click:Connect(function()
     minimized = not minimized
     ContentFrame.Visible = not minimized
     SkyEffects.Visible = not minimized
     ToggleBtn.Text = minimized and "+" or "-"
-    MainFrame.Size = minimized and UDim2.new(0, 200, 0, 45) or UDim2.new(0, 200, 0, 310)
+    MainFrame.Size = minimized and UDim2.new(0, 200, 0, 45) or UDim2.new(0, 200, 0, 350)
 end)
 
+-- RGB
 spawn(function()
     while task.wait() do
         local color = Color3.fromHSV(tick() % 5 / 5, 0.7, 1)
@@ -137,7 +141,7 @@ end)
 -- ==========================================
 TPBlockBtn.MouseButton1Click:Connect(function()
     local TP_Gui = player.PlayerGui:FindFirstChild("SkyTpInternal")
-    if TP_Gui then TP_Gui:Destroy() end -- Reset si déjà ouvert
+    if TP_Gui then TP_Gui:Destroy() end
 
     local backpack = player:WaitForChild("Backpack")
     local char = player.Character or player.CharacterAdded:Wait()
@@ -153,7 +157,7 @@ TPBlockBtn.MouseButton1Click:Connect(function()
 
     local TpFrame = Instance.new("Frame", ScreenGui)
     TpFrame.Size = UDim2.new(0, 160, 0, 220)
-    TpFrame.Position = UDim2.new(0.5, 110, 0.5, -110) -- Décalé à droite pour ne pas gêner
+    TpFrame.Position = UDim2.new(0.5, 110, 0.5, -110)
     TpFrame.BackgroundColor3 = Color3.fromRGB(0,0,0)
     TpFrame.Active, TpFrame.Draggable = true, true
     Instance.new("UICorner", TpFrame).CornerRadius = UDim.new(0, 10)
@@ -180,7 +184,6 @@ TPBlockBtn.MouseButton1Click:Connect(function()
     ToggleIcon.BackgroundColor3 = Color3.new(0,0,0)
     Instance.new("UICorner", ToggleIcon).CornerRadius = UDim.new(1,0)
 
-    -- ICI LE FIX : Le bouton oeil ne ferme que le TP Frame
     ToggleIcon.MouseButton1Click:Connect(function()
         TpFrame.Visible = not TpFrame.Visible
     end)
@@ -201,10 +204,17 @@ TPBlockBtn.MouseButton1Click:Connect(function()
     AutoBtn.MouseButton1Click:Connect(function() autoBlockEnabled = not autoBlockEnabled updateAuto() end)
 end)
 
--- ACTIONS AUTRES BOUTONS
+-- ==========================================
+-- ACTIONS DES BOUTONS DU LAUNCHER
+-- ==========================================
 HalfTpBtn.MouseButton1Click:Connect(function() loadstring(game:HttpGet("https://api.luarmor.net/files/v4/loaders/af5e78ca32e06034a3ea30c5bf1a76c9.lua"))() end)
 NamelessBtn.MouseButton1Click:Connect(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/ily123950/Vulkan/refs/heads/main/Tr"))() end)
 LeaveBtn.MouseButton1Click:Connect(function() loadstring(game:HttpGet("https://pastebin.com/raw/zF8QgGZS"))() end)
 APDefenderBtn.MouseButton1Click:Connect(function() loadstring(game:HttpGet("https://pastefy.app/FCzD1nCS/raw"))() end)
 AllowFriendBtn.MouseButton1Click:Connect(function() loadstring(game:HttpGet("https://pastebin.com/raw/aipXbhpf"))() end)
 SpeedBoostBtn.MouseButton1Click:Connect(function() loadstring(game:HttpGet("https://pastebin.com/raw/aU74keDX"))() end)
+
+-- Action du bouton Fps Devour
+FpsDevourBtn.MouseButton1Click:Connect(function()
+    loadstring(game:HttpGet("https://files.zvyz.live/scripts/Cracked/TSKSkids/SVD8_Crack.luau"))()
+end)
